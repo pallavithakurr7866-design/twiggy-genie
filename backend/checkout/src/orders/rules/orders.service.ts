@@ -138,6 +138,22 @@ export class OrdersService {
       .where(and(eq(confirmations.hash, key), eq(confirmations.userId, who.user.sub)));
   }
 
+  /** The cart, profile and prices must still be the ones the person saw. */
+  private async recheck(
+    who: Caller,
+    confirmation: typeof confirmations.$inferSelect,
+  ): Promise<Quote> {
+    const cart = await this.cartService.load(who.user.sub);
+    if (
+      cart.version !== confirmation.cartVersion ||
+      who.user.profile_version !== confirmation.profileVersion
+    )
+      throw changed();
+    const priced = await this.validate(who, cart);
+    if (priced.total !== confirmation.total) throw changed();
+    return priced;
+  }
+
   private async commit(
     who: Caller,
     key: string,
@@ -154,14 +170,11 @@ export class OrdersService {
     if (confirmation.expiresAt < new Date())
       throw new AppError('CONFIRMATION_EXPIRED', 'That preview expired. Call preview_order again.');
 
-    const cart = await this.cartService.load(userId);
-    if (
-      cart.version !== confirmation.cartVersion ||
-      who.user.profile_version !== confirmation.profileVersion
-    )
-      throw changed();
-    const priced = await this.validate(who, cart);
-    if (priced.total !== confirmation.total) throw changed();
+    const priced = await this.recheck(who, confirmation).catch(async (error) => {
+      // A simultaneous call may have just placed this order and emptied the cart.
+      const [now] = await this.db.select().from(confirmations).where(eq(confirmations.hash, key));
+      throw now?.usedAt ? used(now.orderId) : error;
+    });
 
     if (who.user.approval_required) {
       await this.db
