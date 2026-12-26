@@ -1,0 +1,14 @@
+{
+  "name": "@twiggy/evals",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "eval": "node src/run.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@twiggy/contracts": "workspace:*"
+  }
+}
