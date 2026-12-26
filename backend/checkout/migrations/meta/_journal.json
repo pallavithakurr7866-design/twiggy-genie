@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798207017235,
+      "tag": "0000_new_roughhouse",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798209582722,
+      "tag": "0001_unique_storm",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798209696503,
+      "tag": "0002_bizarre_cassandra_nova",
+      "breakpoints": true
+    }
+  ]
+}

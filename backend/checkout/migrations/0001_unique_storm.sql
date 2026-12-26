@@ -1,0 +1,1 @@
+ALTER TABLE "ordering"."confirmations" ADD COLUMN "awaiting" jsonb;
