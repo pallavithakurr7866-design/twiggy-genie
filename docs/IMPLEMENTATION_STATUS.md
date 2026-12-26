@@ -17,4 +17,5 @@
 | Bonus: time and weather suggestions | built | weather wording unit-tested; meal time untested |
 | `POST /api/eval/token` | done | integration and smoke tests |
 | Deployment to a cloud VM | done (AWS EC2 `m7i-flex.large`, Ubuntu 24.04; `smoke.sh` all `ok`) | [DEPLOYMENT.md](DEPLOYMENT.md) |
+| Website on Vercel | done; pages only, data comes from the VM (smoke and browser tests pass) | [DEPLOYMENT.md](DEPLOYMENT.md#website-on-vercel-optional) |
 | Public repository and live URL | done (`https://github.com/pallavithakurr7866-design/twiggy-genie`, `https://13-238-211-99.sslip.io`) | |

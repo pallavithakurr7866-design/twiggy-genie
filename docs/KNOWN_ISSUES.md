@@ -30,6 +30,8 @@
 ## Engineering
 
 - `web` must run as one instance (in-memory chat limit and turn lock).
+- Through Vercel the VM sees Vercel's addresses, so visitors can share the per-address limits (10 sign-ups
+  a minute). The VM's own address is not affected.
 - Old chats are deleted only when `web` starts.
 - No Content-Security-Policy or HSTS header. No OAuth.
 - The browser-test and evaluation suites call real models, so results can vary between runs.

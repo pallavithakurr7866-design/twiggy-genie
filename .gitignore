@@ -26,3 +26,5 @@ ops/scripts/package.sh
 *.log
 *.pem
 quality/evals/reports/
+
+.vercel/

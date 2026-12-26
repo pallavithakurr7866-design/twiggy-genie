@@ -3,7 +3,7 @@
 Order food from any AI assistant, over MCP. A food-ordering service with its own assistant (Genie),
 eight MCP tools, and safety rules enforced by the server.
 
-**Live URL:** https://13-238-211-99.sslip.io
+**Live URL:** https://twiggy-genie-alpha-lyart.vercel.app (website on Vercel) · https://13-238-211-99.sslip.io (full stack and MCP server on EC2)
 
 ## Run it
 

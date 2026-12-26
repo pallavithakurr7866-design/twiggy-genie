@@ -26,3 +26,13 @@ Run on 2026-12-25 against the local stack with eval tokens.
    headless run cannot answer the prompt, so the server refused and nothing was ordered.
 
 Accepting the prompt in an interactive session still needs a person at the keyboard.
+
+### With a website token, on the live server (2026-12-26)
+
+Claude Code 2.1.358, headless, Haiku, connected to https://13-238-211-99.sslip.io/mcp with an assistant token
+from a test account:
+
+1. It searched, added a dish, previewed ₹124 and called `place_order`, which returned
+   `WEB_APPROVAL_REQUIRED`. No order existed.
+2. A script approved the order through the website's own API. One order was created.
+3. Claude Code tracked that order and reported the right status, item and total.

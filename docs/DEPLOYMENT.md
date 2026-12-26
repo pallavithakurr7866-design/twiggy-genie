@@ -22,6 +22,18 @@ starts everything. It then stops if no model key is set: add at least one of `GE
 bash ops/scripts/smoke.sh https://203-0-113-10.sslip.io
 ```
 
+## Website on Vercel (optional)
+
+The VM already serves the website. Vercel can serve the pages as well: it forwards `/api/*`, `/mcp` and
+`/health/*` to the VM ([next.config.ts](../web/next.config.ts)), so it holds no database login, secret
+or model key.
+
+1. Create a project with root directory `web` and Node 26. [vercel.json](../web/vercel.json) has the build commands.
+2. Set `BACKEND_URL` to the VM's address, for example `https://203-0-113-10.sslip.io`.
+3. From the repository root, run `vercel deploy --prod`, then `bash ops/scripts/smoke.sh https://<project>.vercel.app`.
+
+Deploy the VM first when a change touches both. Pushing to GitHub does not deploy either one.
+
 ## Operating
 
 | Task | Command |
