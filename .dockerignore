@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+.git
+.env
+.env.*
+docs
+quality/evals/results
+test-results
+*.zip
+prompt.md
+brief.txt

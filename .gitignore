@@ -1,0 +1,28 @@
+node_modules/
+dist/
+.next/
+.turbo/
+.env
+.env.*
+!.env.example
+coverage/
+*.tsbuildinfo
+test-results/
+playwright-report/
+quality/evals/results/tmp*/
+*.zip
+# Private planning inputs, never committed or shipped
+prompt.md
+brief.txt
+.vscode/
+quality/tests/e2e/.results/
+test-results/
+quality/evals/reports/dev*/
+
+# Handover and local helpers, not submitted
+HANDOFF.md
+ops/scripts/package.sh
+*.zip
+*.log
+*.pem
+quality/evals/reports/

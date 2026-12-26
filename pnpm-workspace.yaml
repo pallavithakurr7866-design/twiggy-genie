@@ -1,0 +1,7 @@
+packages:
+  - web
+  - backend/*
+  - shared/*
+  - quality/*
+allowBuilds:
+  esbuild: true

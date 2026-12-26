@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+dataset/* -text
+# Only for the person building the zip.
+ops/scripts/package.sh export-ignore
