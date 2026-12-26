@@ -1,0 +1,23 @@
+# Only these routes are public. Every other service endpoint stays inside the Compose network.
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		-Server
+	}
+	handle /mcp {
+		reverse_proxy mcp-server:3000 {
+			flush_interval -1
+		}
+	}
+	handle /api/eval/token {
+		reverse_proxy accounts:3000
+	}
+	handle {
+		reverse_proxy web:3000 {
+			flush_interval -1
+		}
+	}
+}

@@ -1,0 +1,148 @@
+name: twiggy-genie
+
+x-node: &node
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+x-health: &health
+  interval: 5s
+  timeout: 4s
+  retries: 30
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: twiggy
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run ops/scripts/generate-env.ts first}
+      IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?}
+      CATALOG_DB_PASSWORD: ${CATALOG_DB_PASSWORD:?}
+      ORDERING_DB_PASSWORD: ${ORDERING_DB_PASSWORD:?}
+      GENIE_DB_PASSWORD: ${GENIE_DB_PASSWORD:?}
+    volumes:
+      - postgres:/var/lib/postgresql
+      - ./postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      <<: *health
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres, -d, twiggy]
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    healthcheck:
+      <<: *health
+      test: [CMD, redis-cli, ping]
+
+  accounts:
+    <<: *node
+    build: { context: .., dockerfile: ops/Dockerfile, args: { SERVICE: accounts } }
+    environment:
+      DATABASE_URL: postgres://identity:${IDENTITY_DB_PASSWORD}@postgres:5432/twiggy
+      REDIS_URL: redis://redis:6379
+      INTERNAL_SECRET: ${INTERNAL_SECRET:?}
+      ASSERTION_PRIVATE_KEY: ${ASSERTION_PRIVATE_KEY:?}
+      EVAL_TOKENS_PER_MINUTE: ${EVAL_TOKENS_PER_MINUTE:-120}
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck: &ready
+      <<: *health
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+
+  menu:
+    <<: *node
+    build: { context: .., dockerfile: ops/Dockerfile, args: { SERVICE: menu } }
+    environment:
+      DATABASE_URL: postgres://catalog:${CATALOG_DB_PASSWORD}@postgres:5432/twiggy
+      INTERNAL_SECRET: ${INTERNAL_SECRET}
+      ASSERTION_PUBLIC_KEY: ${ASSERTION_PUBLIC_KEY:?}
+      ENFORCE_OPENING_HOURS: ${ENFORCE_OPENING_HOURS:-false}
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck: *ready
+
+  checkout:
+    <<: *node
+    build: { context: .., dockerfile: ops/Dockerfile, args: { SERVICE: checkout } }
+    environment:
+      DATABASE_URL: postgres://ordering:${ORDERING_DB_PASSWORD}@postgres:5432/twiggy
+      INTERNAL_SECRET: ${INTERNAL_SECRET}
+      ASSERTION_PUBLIC_KEY: ${ASSERTION_PUBLIC_KEY}
+      CATALOG_URL: http://menu:3000
+      IDENTITY_URL: http://accounts:3000
+      CONFIRMATION_TTL_SECONDS: ${CONFIRMATION_TTL_SECONDS:-600}
+      SIMULATOR_STAGE_SECONDS: ${SIMULATOR_STAGE_SECONDS:-20}
+    depends_on:
+      postgres: { condition: service_healthy }
+      menu: { condition: service_healthy }
+    healthcheck: *ready
+
+  mcp-server:
+    <<: *node
+    build: { context: .., dockerfile: ops/Dockerfile, args: { SERVICE: mcp-server } }
+    environment:
+      REDIS_URL: redis://redis:6379
+      INTERNAL_SECRET: ${INTERNAL_SECRET}
+      IDENTITY_URL: http://accounts:3000
+      CATALOG_URL: http://menu:3000
+      ORDERING_URL: http://checkout:3000
+    depends_on:
+      accounts: { condition: service_healthy }
+      checkout: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck: *ready
+
+  web:
+    <<: *node
+    build: { context: .., dockerfile: ops/web.Dockerfile }
+    environment:
+      DATABASE_URL: postgres://genie:${GENIE_DB_PASSWORD}@postgres:5432/twiggy
+      MCP_URL: http://mcp-server:3000/mcp
+      ORDERING_URL: http://checkout:3000
+      INTERNAL_SECRET: ${INTERNAL_SECRET:?}
+      IDENTITY_URL: http://accounts:3000
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      CLOUDFLARE_ACCOUNT_ID: ${CLOUDFLARE_ACCOUNT_ID:-}
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
+      CLOUDFLARE_MODEL: ${CLOUDFLARE_MODEL:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      GROQ_MODEL: ${GROQ_MODEL:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-}
+      LLM_ORDER: ${LLM_ORDER:-}
+    depends_on:
+      postgres: { condition: service_healthy }
+      mcp-server: { condition: service_healthy }
+      accounts: { condition: service_healthy }
+    healthcheck: *ready
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+      - "${HTTPS_PORT:-8443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web: { condition: service_healthy }
+
+volumes:
+  postgres:
+  caddy_data:
+  caddy_config:
