@@ -43,6 +43,19 @@ authentication, rate limiting and health checks. Inside a service, each feature 
 Schema, role and some environment names keep the domain words `identity`, `catalog` and
 `ordering`; they are the `accounts`, `menu` and `checkout` services.
 
+## Data model
+
+One Postgres database; each service has its own schema and login and reads no other schema.
+
+| Schema   | Tables                                                                                               |
+| -------- | ---------------------------------------------------------------------------------------------------- |
+| identity | `users`, `profiles`, `addresses`, `tokens`                                                           |
+| catalog  | `restaurants`, `dishes`, `import_runs`                                                               |
+| ordering | `carts`, `cart_items`, `approvals`, `confirmations`, `orders`, `order_events`, `group_orders`, `group_items` |
+| genie    | `chats`, `turns`                                                                                     |
+
+Diagram and key columns: [docs/DATA_MODEL.md](docs/DATA_MODEL.md).
+
 ## Identity and trust
 
 1. A caller sends an opaque bearer token. Only its SHA-256 hash is stored.
@@ -132,8 +145,22 @@ the chat.
 
 ## Deployment
 
-One Ubuntu VM, Docker Compose: Caddy (TLS), five services, Postgres 18, Redis 8. See
+One Ubuntu VM, Docker Compose: Caddy (TLS), five services, Postgres 18, Redis 8. Vercel also serves the
+website and forwards its API and MCP requests to the VM. See
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Trade-offs
+
+| Choice                                 | Gain                                           | Cost                                                       |
+| -------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------- |
+| Five services, cart and orders in one  | a confirmation and its order share a transaction | checkout needs accounts and menu at request time         |
+| One Postgres, one schema per service   | isolation without several databases            | one point of failure                                       |
+| REST and polling, no event bus         | few moving parts                               | no durable events; tracking checks every 2 seconds         |
+| Opaque tokens, no OAuth                | simple, can be revoked                         | a lookup per request; OAuth-only clients cannot connect    |
+| Trusting the dataset's allergen tags   | clear, testable rules                          | a wrong tag cannot be caught                               |
+| Several free model providers           | keeps working when one runs out                | behaviour varies by model                                  |
+
+Reasons and alternatives: [docs/DECISION_LOG.md](docs/DECISION_LOG.md) and [docs/adr/](docs/adr/).
 
 ## Scaling and limits
 

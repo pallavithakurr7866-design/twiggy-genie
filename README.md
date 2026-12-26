@@ -44,6 +44,17 @@ each service applies its migrations, and `menu` imports `dataset/`. Importing ag
 **Endpoints.** Public: `/mcp`, `/api/eval/token` and the website. See
 [docs/API_REFERENCE.md](docs/API_REFERENCE.md) and [docs/openapi.json](docs/openapi.json).
 
+## Test logins
+
+On the live website, choose sign in. Both accounts are shared and hold no real data.
+
+| Email                     | Password         | Profile                                  |
+| ------------------------- | ---------------- | ---------------------------------------- |
+| `demo-veg@example.com`    | `TwiggyDemo2026` | veg, peanut allergy, Bengaluru, ₹500     |
+| `demo-nonveg@example.com` | `TwiggyDemo2026` | non-veg, no allergies, Mumbai, no budget |
+
+You can also create your own account; the email is not verified.
+
 ## Test token
 
 ```bash
@@ -113,6 +124,32 @@ Results: [docs/CLIENT_TESTS.md](docs/CLIENT_TESTS.md). Tools: [docs/MCP_TOOLS.md
 - Nothing is ordered without a single-use confirmation; extra approval above ₹2,000 and over budget.
 - Live order tracking, a visible tool trace, preference memory, time and weather suggestions.
 - Group orders, and website approval for orders placed by outside assistants.
+
+## Feature status
+
+| Feature                                            | Status                                          |
+| -------------------------------------------------- | ----------------------------------------------- |
+| Sign-up, profile, addresses, tokens                | done                                            |
+| Search, cart, preview, order, cancel, tracking     | done; payment and delivery are simulated        |
+| MCP server with 8 tools                            | done; tested with Claude Code and MCP Inspector |
+| Genie agent, streaming, tool trace                 | done                                            |
+| Safety rules in code, evaluation                   | done                                            |
+| Website approval for outside assistants            | done                                            |
+| Group orders, Hinglish                             | done                                            |
+| Preference memory, voice, time and weather ideas   | built, only partly tested                       |
+| Claude Desktop and Cursor                          | not tested                                      |
+
+Evidence for each: [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
+
+## AI usage log
+
+| Tool                              | Used for                                                                                                                       |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Claude                            | proposing design options and making some technical choices; both are marked in the [decision log](docs/DECISION_LOG.md)         |
+| Antigravity CLI with Gemini       | visual design of the website (UI-003 in the decision log)                                                                      |
+| Antigravity with Gemini           | commits, publishing, the EC2 deployment and the final evaluation run                                                           |
+| Claude Code                       | Vercel setup, the fix for simultaneous orders, live end-to-end tests, documentation updates                                    |
+| Gemini, Groq, OpenRouter models   | run inside the product as Genie's language model                                                                               |
 
 ## Evaluation
 
