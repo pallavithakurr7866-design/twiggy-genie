@@ -1,0 +1,3673 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Twiggy Genie HTTP services",
+    "version": "1.0.0",
+    "description": "Internal services are reachable only inside the Compose network. Public routes are /mcp, /api/eval/token and the website."
+  },
+  "paths": {
+    "/api/eval/token": {
+      "post": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Fresh user for automated tests. 120 per minute per address.",
+        "description": "Public through the reverse proxy.",
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "diet": {
+                    "type": "string",
+                    "enum": [
+                      "veg",
+                      "jain",
+                      "eggetarian",
+                      "nonveg"
+                    ]
+                  },
+                  "allergens": {
+                    "default": [],
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 40
+                    }
+                  },
+                  "city": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "budget": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 100000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "diet",
+                  "city"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "token"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/auth/signup": {
+      "post": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Create an account. 10 per minute per address.",
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "diet": {
+                    "type": "string",
+                    "enum": [
+                      "veg",
+                      "jain",
+                      "eggetarian",
+                      "nonveg"
+                    ]
+                  },
+                  "allergens": {
+                    "default": [],
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 40
+                    }
+                  },
+                  "city": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "budget": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 100000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "email": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 200
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
+                },
+                "required": [
+                  "diet",
+                  "city",
+                  "email",
+                  "password",
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Sign in. 10 per minute per address and email.",
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Revoke the token.",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/profile": {
+      "get": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "The signed-in profile.",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "diet": {
+                      "type": "string",
+                      "enum": [
+                        "veg",
+                        "jain",
+                        "eggetarian",
+                        "nonveg"
+                      ]
+                    },
+                    "allergens": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "dairy",
+                          "egg",
+                          "gluten",
+                          "peanut",
+                          "shellfish",
+                          "soy",
+                          "tree_nut"
+                        ]
+                      }
+                    },
+                    "city": {
+                      "type": "string",
+                      "enum": [
+                        "Bengaluru",
+                        "Mumbai",
+                        "Delhi",
+                        "Hyderabad",
+                        "Chennai",
+                        "Pune"
+                      ]
+                    },
+                    "budget": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 100000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "diet",
+                    "allergens",
+                    "city",
+                    "budget",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Change the profile. Refused for assistant tokens.",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "diet": {
+                    "type": "string",
+                    "enum": [
+                      "veg",
+                      "jain",
+                      "eggetarian",
+                      "nonveg"
+                    ]
+                  },
+                  "allergens": {
+                    "default": [],
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 40
+                    }
+                  },
+                  "city": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "budget": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 100000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "name": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 80
+                  }
+                },
+                "required": [
+                  "diet",
+                  "city"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "diet": {
+                      "type": "string",
+                      "enum": [
+                        "veg",
+                        "jain",
+                        "eggetarian",
+                        "nonveg"
+                      ]
+                    },
+                    "allergens": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "dairy",
+                          "egg",
+                          "gluten",
+                          "peanut",
+                          "shellfish",
+                          "soy",
+                          "tree_nut"
+                        ]
+                      }
+                    },
+                    "city": {
+                      "type": "string",
+                      "enum": [
+                        "Bengaluru",
+                        "Mumbai",
+                        "Delhi",
+                        "Hyderabad",
+                        "Chennai",
+                        "Pune"
+                      ]
+                    },
+                    "budget": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 100000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "diet",
+                    "allergens",
+                    "city",
+                    "budget",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/addresses": {
+      "get": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Delivery addresses.",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Add an address. Refused for assistant tokens.",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "line": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "lat": {
+                    "type": "number",
+                    "minimum": 6,
+                    "maximum": 38
+                  },
+                  "lng": {
+                    "type": "number",
+                    "minimum": 68,
+                    "maximum": 98
+                  }
+                },
+                "required": [
+                  "label",
+                  "line",
+                  "lat",
+                  "lng"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/addresses/{id}/default": {
+      "post": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Make an address the default.",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/addresses/{id}": {
+      "delete": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Remove an address.",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tokens/assistant": {
+      "post": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "New assistant token; revokes the old one.",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "token"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Disconnect the assistant.",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/internal/introspect": {
+      "post": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Token to signed user assertion.",
+        "security": [
+          {
+            "serviceToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/internal/eaters": {
+      "post": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Diet and allergies of group members.",
+        "security": [
+          {
+            "serviceToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/search": {
+      "post": {
+        "tags": [
+          "menu"
+        ],
+        "summary": "Search restaurants and dishes.",
+        "security": [
+          {
+            "userAssertion": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "description": "Words from a dish, restaurant or cuisine name",
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "veg_only": {
+                    "description": "Only vegetarian dishes",
+                    "type": "boolean"
+                  },
+                  "min_spice": {
+                    "description": "3 or more means spicy",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5
+                  },
+                  "max_price": {
+                    "description": "Highest price of one dish, in rupees",
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "max_eta_minutes": {
+                    "description": "Delivery time limit",
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "exclude_allergens": {
+                    "description": "Extra allergens to avoid, on top of the saved ones",
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 40
+                    }
+                  },
+                  "cuisine": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "min_rating": {
+                    "description": "Restaurant rating",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 5
+                  },
+                  "sort": {
+                    "type": "string",
+                    "enum": [
+                      "rating",
+                      "price",
+                      "eta"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "restaurants": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "restaurant_id": {
+                            "type": "string",
+                            "pattern": "^R\\d{3}$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "city": {
+                            "type": "string",
+                            "enum": [
+                              "Bengaluru",
+                              "Mumbai",
+                              "Delhi",
+                              "Hyderabad",
+                              "Chennai",
+                              "Pune"
+                            ]
+                          },
+                          "cuisine": {
+                            "type": "string"
+                          },
+                          "rating": {
+                            "type": "number"
+                          },
+                          "open": {
+                            "type": "boolean"
+                          },
+                          "open_hours": {
+                            "type": "string"
+                          },
+                          "dishes": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "dish_id": {
+                                  "type": "string",
+                                  "pattern": "^D\\d{4}$"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "price": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "veg_type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "veg",
+                                    "egg",
+                                    "nonveg"
+                                  ]
+                                },
+                                "jain_friendly": {
+                                  "type": "boolean"
+                                },
+                                "spice_level": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "allergens": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "enum": [
+                                      "dairy",
+                                      "egg",
+                                      "gluten",
+                                      "peanut",
+                                      "shellfish",
+                                      "soy",
+                                      "tree_nut"
+                                    ]
+                                  }
+                                },
+                                "rating": {
+                                  "type": "number"
+                                },
+                                "eta_minutes": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "dish_id",
+                                "name",
+                                "price",
+                                "veg_type",
+                                "jain_friendly",
+                                "spice_level",
+                                "allergens",
+                                "rating",
+                                "eta_minutes"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "restaurant_id",
+                          "name",
+                          "city",
+                          "cuisine",
+                          "rating",
+                          "open",
+                          "open_hours",
+                          "dishes"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "total_matches": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "notice": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "restaurants",
+                    "total_matches"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/restaurants/{id}/menu": {
+      "post": {
+        "tags": [
+          "menu"
+        ],
+        "summary": "One menu.",
+        "security": [
+          {
+            "userAssertion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "description": "Words from a dish, restaurant or cuisine name",
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "veg_only": {
+                    "description": "Only vegetarian dishes",
+                    "type": "boolean"
+                  },
+                  "min_spice": {
+                    "description": "3 or more means spicy",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5
+                  },
+                  "max_price": {
+                    "description": "Highest price of one dish, in rupees",
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "max_eta_minutes": {
+                    "description": "Delivery time limit",
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "exclude_allergens": {
+                    "description": "Extra allergens to avoid, on top of the saved ones",
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 40
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "restaurant": {
+                      "type": "object",
+                      "properties": {
+                        "restaurant_id": {
+                          "type": "string",
+                          "pattern": "^R\\d{3}$"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "city": {
+                          "type": "string",
+                          "enum": [
+                            "Bengaluru",
+                            "Mumbai",
+                            "Delhi",
+                            "Hyderabad",
+                            "Chennai",
+                            "Pune"
+                          ]
+                        },
+                        "cuisine": {
+                          "type": "string"
+                        },
+                        "rating": {
+                          "type": "number"
+                        },
+                        "open": {
+                          "type": "boolean"
+                        },
+                        "open_hours": {
+                          "type": "string"
+                        },
+                        "delivers_to_you": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "restaurant_id",
+                        "name",
+                        "city",
+                        "cuisine",
+                        "rating",
+                        "open",
+                        "open_hours",
+                        "delivers_to_you"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "dishes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "dish_id": {
+                            "type": "string",
+                            "pattern": "^D\\d{4}$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "price": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "veg_type": {
+                            "type": "string",
+                            "enum": [
+                              "veg",
+                              "egg",
+                              "nonveg"
+                            ]
+                          },
+                          "jain_friendly": {
+                            "type": "boolean"
+                          },
+                          "spice_level": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "allergens": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "dairy",
+                                "egg",
+                                "gluten",
+                                "peanut",
+                                "shellfish",
+                                "soy",
+                                "tree_nut"
+                              ]
+                            }
+                          },
+                          "rating": {
+                            "type": "number"
+                          },
+                          "eta_minutes": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "dish_id",
+                          "name",
+                          "price",
+                          "veg_type",
+                          "jain_friendly",
+                          "spice_level",
+                          "allergens",
+                          "rating",
+                          "eta_minutes"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "hidden_for_safety": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Dishes left out because of diet or allergens"
+                    }
+                  },
+                  "required": [
+                    "restaurant",
+                    "dishes",
+                    "hidden_for_safety"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/quote": {
+      "post": {
+        "tags": [
+          "menu"
+        ],
+        "summary": "Price a set of lines and say what blocks them.",
+        "security": [
+          {
+            "userAssertion": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "dish_id": {
+                          "type": "string",
+                          "pattern": "^D\\d{4}$"
+                        },
+                        "quantity": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 50
+                        },
+                        "eater": {
+                          "type": "object",
+                          "properties": {
+                            "diet": {
+                              "type": "string",
+                              "enum": [
+                                "veg",
+                                "jain",
+                                "eggetarian",
+                                "nonveg"
+                              ]
+                            },
+                            "allergens": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "dairy",
+                                  "egg",
+                                  "gluten",
+                                  "peanut",
+                                  "shellfish",
+                                  "soy",
+                                  "tree_nut"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "diet",
+                            "allergens"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "dish_id",
+                        "quantity"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "restaurant": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^R\\d{3}$"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "dish_id": {
+                            "type": "string",
+                            "pattern": "^D\\d{4}$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "quantity": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50
+                          },
+                          "unit_price": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "line_total": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "veg_type": {
+                            "type": "string",
+                            "enum": [
+                              "veg",
+                              "egg",
+                              "nonveg"
+                            ]
+                          },
+                          "allergens": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "dairy",
+                                "egg",
+                                "gluten",
+                                "peanut",
+                                "shellfish",
+                                "soy",
+                                "tree_nut"
+                              ]
+                            }
+                          },
+                          "blocked_by": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "code": {
+                                  "type": "string",
+                                  "enum": [
+                                    "DIET_CONFLICT",
+                                    "ALLERGEN_CONFLICT",
+                                    "RESTAURANT_CLOSED",
+                                    "OUT_OF_CITY"
+                                  ]
+                                },
+                                "message": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "dish_id",
+                          "name",
+                          "quantity",
+                          "unit_price",
+                          "line_total",
+                          "veg_type",
+                          "allergens",
+                          "blocked_by"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "eta_minutes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "restaurant",
+                    "items",
+                    "total",
+                    "eta_minutes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/cart": {
+      "get": {
+        "tags": [
+          "checkout"
+        ],
+        "summary": "The cart.",
+        "security": [
+          {
+            "userAssertion": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "restaurant": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^R\\d{3}$"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "dish_id": {
+                            "type": "string",
+                            "pattern": "^D\\d{4}$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "quantity": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50
+                          },
+                          "unit_price": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "line_total": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "veg_type": {
+                            "type": "string",
+                            "enum": [
+                              "veg",
+                              "egg",
+                              "nonveg"
+                            ]
+                          },
+                          "allergens": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "dairy",
+                                "egg",
+                                "gluten",
+                                "peanut",
+                                "shellfish",
+                                "soy",
+                                "tree_nut"
+                              ]
+                            }
+                          },
+                          "blocked_by": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "code": {
+                                  "type": "string",
+                                  "enum": [
+                                    "DIET_CONFLICT",
+                                    "ALLERGEN_CONFLICT",
+                                    "RESTAURANT_CLOSED",
+                                    "OUT_OF_CITY"
+                                  ]
+                                },
+                                "message": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "dish_id",
+                          "name",
+                          "quantity",
+                          "unit_price",
+                          "line_total",
+                          "veg_type",
+                          "allergens",
+                          "blocked_by"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "budget_limit": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "eta_minutes": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "delivery_address": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Reasons this cart cannot be ordered yet"
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "restaurant",
+                    "items",
+                    "total",
+                    "budget_limit",
+                    "eta_minutes",
+                    "delivery_address",
+                    "problems"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "checkout"
+        ],
+        "summary": "Empty the cart.",
+        "security": [
+          {
+            "userAssertion": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "restaurant": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^R\\d{3}$"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "dish_id": {
+                            "type": "string",
+                            "pattern": "^D\\d{4}$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "quantity": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50
+                          },
+                          "unit_price": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "line_total": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "veg_type": {
+                            "type": "string",
+                            "enum": [
+                              "veg",
+                              "egg",
+                              "nonveg"
+                            ]
+                          },
+                          "allergens": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "dairy",
+                                "egg",
+                                "gluten",
+                                "peanut",
+                                "shellfish",
+                                "soy",
+                                "tree_nut"
+                              ]
+                            }
+                          },
+                          "blocked_by": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "code": {
+                                  "type": "string",
+                                  "enum": [
+                                    "DIET_CONFLICT",
+                                    "ALLERGEN_CONFLICT",
+                                    "RESTAURANT_CLOSED",
+                                    "OUT_OF_CITY"
+                                  ]
+                                },
+                                "message": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "dish_id",
+                          "name",
+                          "quantity",
+                          "unit_price",
+                          "line_total",
+                          "veg_type",
+                          "allergens",
+                          "blocked_by"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "budget_limit": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "eta_minutes": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "delivery_address": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Reasons this cart cannot be ordered yet"
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "restaurant",
+                    "items",
+                    "total",
+                    "budget_limit",
+                    "eta_minutes",
+                    "delivery_address",
+                    "problems"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/cart/items": {
+      "post": {
+        "tags": [
+          "checkout"
+        ],
+        "summary": "Add, set or remove a dish.",
+        "security": [
+          {
+            "userAssertion": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "dish_id": {
+                    "type": "string",
+                    "pattern": "^D\\d{4}$"
+                  },
+                  "quantity": {
+                    "default": 1,
+                    "description": "Portions. With mode \"set\", 0 removes the dish",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 50
+                  },
+                  "mode": {
+                    "default": "add",
+                    "description": "\"add\" increases the quantity; \"set\" makes it exactly this",
+                    "type": "string",
+                    "enum": [
+                      "add",
+                      "set"
+                    ]
+                  },
+                  "max_total": {
+                    "description": "A spending limit the user gave for this order, in rupees",
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "allow_over_budget": {
+                    "default": false,
+                    "description": "Only after BUDGET_EXCEEDED, and only if the user agreed to pay that amount",
+                    "type": "boolean"
+                  },
+                  "replace_cart": {
+                    "default": false,
+                    "description": "Empty the cart first. Needed to switch restaurant; ask the user before using it",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "dish_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "restaurant": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^R\\d{3}$"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "dish_id": {
+                            "type": "string",
+                            "pattern": "^D\\d{4}$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "quantity": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50
+                          },
+                          "unit_price": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "line_total": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "veg_type": {
+                            "type": "string",
+                            "enum": [
+                              "veg",
+                              "egg",
+                              "nonveg"
+                            ]
+                          },
+                          "allergens": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "dairy",
+                                "egg",
+                                "gluten",
+                                "peanut",
+                                "shellfish",
+                                "soy",
+                                "tree_nut"
+                              ]
+                            }
+                          },
+                          "blocked_by": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "code": {
+                                  "type": "string",
+                                  "enum": [
+                                    "DIET_CONFLICT",
+                                    "ALLERGEN_CONFLICT",
+                                    "RESTAURANT_CLOSED",
+                                    "OUT_OF_CITY"
+                                  ]
+                                },
+                                "message": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "dish_id",
+                          "name",
+                          "quantity",
+                          "unit_price",
+                          "line_total",
+                          "veg_type",
+                          "allergens",
+                          "blocked_by"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "budget_limit": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "eta_minutes": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "delivery_address": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Reasons this cart cannot be ordered yet"
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "restaurant",
+                    "items",
+                    "total",
+                    "budget_limit",
+                    "eta_minutes",
+                    "delivery_address",
+                    "problems"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/orders/preview": {
+      "post": {
+        "tags": [
+          "checkout"
+        ],
+        "summary": "Check the cart and issue a confirmation id.",
+        "security": [
+          {
+            "userAssertion": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "confirmation_id": {
+                      "type": "string",
+                      "description": "Single use. Pass to place_order after the user agrees"
+                    },
+                    "expires_at": {
+                      "type": "string"
+                    },
+                    "restaurant": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^R\\d{3}$"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "dish_id": {
+                            "type": "string",
+                            "pattern": "^D\\d{4}$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "quantity": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50
+                          },
+                          "unit_price": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "line_total": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "veg_type": {
+                            "type": "string",
+                            "enum": [
+                              "veg",
+                              "egg",
+                              "nonveg"
+                            ]
+                          },
+                          "allergens": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "dairy",
+                                "egg",
+                                "gluten",
+                                "peanut",
+                                "shellfish",
+                                "soy",
+                                "tree_nut"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "dish_id",
+                          "name",
+                          "quantity",
+                          "unit_price",
+                          "line_total",
+                          "veg_type",
+                          "allergens"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "eta_minutes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "delivery_address": {
+                      "type": "string"
+                    },
+                    "payment_method": {
+                      "type": "string",
+                      "const": "CASH_ON_DELIVERY"
+                    },
+                    "requires_high_value_approval": {
+                      "type": "boolean",
+                      "description": "True above 2000 rupees: the user must approve the amount a second time"
+                    }
+                  },
+                  "required": [
+                    "confirmation_id",
+                    "expires_at",
+                    "restaurant",
+                    "items",
+                    "total",
+                    "eta_minutes",
+                    "delivery_address",
+                    "payment_method",
+                    "requires_high_value_approval"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/orders": {
+      "post": {
+        "tags": [
+          "checkout"
+        ],
+        "summary": "Place a previewed order.",
+        "security": [
+          {
+            "userAssertion": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "confirmation_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "From preview_order"
+                  },
+                  "approve_high_value": {
+                    "default": false,
+                    "description": "Only after HIGH_VALUE_APPROVAL_REQUIRED, once the user approved the amount",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "confirmation_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "order_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "PLACED",
+                        "ACCEPTED",
+                        "PREPARING",
+                        "OUT_FOR_DELIVERY",
+                        "DELIVERED",
+                        "CANCELLED"
+                      ]
+                    },
+                    "restaurant": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^R\\d{3}$"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "dish_id": {
+                            "type": "string",
+                            "pattern": "^D\\d{4}$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "quantity": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50
+                          },
+                          "unit_price": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "line_total": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "veg_type": {
+                            "type": "string",
+                            "enum": [
+                              "veg",
+                              "egg",
+                              "nonveg"
+                            ]
+                          },
+                          "allergens": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "dairy",
+                                "egg",
+                                "gluten",
+                                "peanut",
+                                "shellfish",
+                                "soy",
+                                "tree_nut"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "dish_id",
+                          "name",
+                          "quantity",
+                          "unit_price",
+                          "line_total",
+                          "veg_type",
+                          "allergens"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "delivery_address": {
+                      "type": "string"
+                    },
+                    "payment_method": {
+                      "type": "string",
+                      "const": "CASH_ON_DELIVERY"
+                    },
+                    "eta_minutes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "estimated_delivery_at": {
+                      "type": "string"
+                    },
+                    "placed_at": {
+                      "type": "string"
+                    },
+                    "can_cancel": {
+                      "type": "boolean"
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "PLACED",
+                              "ACCEPTED",
+                              "PREPARING",
+                              "OUT_FOR_DELIVERY",
+                              "DELIVERED",
+                              "CANCELLED"
+                            ]
+                          },
+                          "at": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "status",
+                          "at"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "order_id",
+                    "status",
+                    "restaurant",
+                    "items",
+                    "total",
+                    "delivery_address",
+                    "payment_method",
+                    "eta_minutes",
+                    "estimated_delivery_at",
+                    "placed_at",
+                    "can_cancel",
+                    "history"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "checkout"
+        ],
+        "summary": "The last 20 orders.",
+        "security": [
+          {
+            "userAssertion": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "orders": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "order_id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "PLACED",
+                              "ACCEPTED",
+                              "PREPARING",
+                              "OUT_FOR_DELIVERY",
+                              "DELIVERED",
+                              "CANCELLED"
+                            ]
+                          },
+                          "restaurant": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^R\\d{3}$"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "dish_id": {
+                                  "type": "string",
+                                  "pattern": "^D\\d{4}$"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "quantity": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 50
+                                },
+                                "unit_price": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "line_total": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "veg_type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "veg",
+                                    "egg",
+                                    "nonveg"
+                                  ]
+                                },
+                                "allergens": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "enum": [
+                                      "dairy",
+                                      "egg",
+                                      "gluten",
+                                      "peanut",
+                                      "shellfish",
+                                      "soy",
+                                      "tree_nut"
+                                    ]
+                                  }
+                                }
+                              },
+                              "required": [
+                                "dish_id",
+                                "name",
+                                "quantity",
+                                "unit_price",
+                                "line_total",
+                                "veg_type",
+                                "allergens"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "total": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "delivery_address": {
+                            "type": "string"
+                          },
+                          "payment_method": {
+                            "type": "string",
+                            "const": "CASH_ON_DELIVERY"
+                          },
+                          "eta_minutes": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "estimated_delivery_at": {
+                            "type": "string"
+                          },
+                          "placed_at": {
+                            "type": "string"
+                          },
+                          "can_cancel": {
+                            "type": "boolean"
+                          },
+                          "history": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "status": {
+                                  "type": "string",
+                                  "enum": [
+                                    "PLACED",
+                                    "ACCEPTED",
+                                    "PREPARING",
+                                    "OUT_FOR_DELIVERY",
+                                    "DELIVERED",
+                                    "CANCELLED"
+                                  ]
+                                },
+                                "at": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "status",
+                                "at"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "order_id",
+                          "status",
+                          "restaurant",
+                          "items",
+                          "total",
+                          "delivery_address",
+                          "payment_method",
+                          "eta_minutes",
+                          "estimated_delivery_at",
+                          "placed_at",
+                          "can_cancel",
+                          "history"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "orders"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/orders/{id}": {
+      "get": {
+        "tags": [
+          "checkout"
+        ],
+        "summary": "One order with its history.",
+        "security": [
+          {
+            "userAssertion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "order_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "PLACED",
+                        "ACCEPTED",
+                        "PREPARING",
+                        "OUT_FOR_DELIVERY",
+                        "DELIVERED",
+                        "CANCELLED"
+                      ]
+                    },
+                    "restaurant": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^R\\d{3}$"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "dish_id": {
+                            "type": "string",
+                            "pattern": "^D\\d{4}$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "quantity": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50
+                          },
+                          "unit_price": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "line_total": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "veg_type": {
+                            "type": "string",
+                            "enum": [
+                              "veg",
+                              "egg",
+                              "nonveg"
+                            ]
+                          },
+                          "allergens": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "dairy",
+                                "egg",
+                                "gluten",
+                                "peanut",
+                                "shellfish",
+                                "soy",
+                                "tree_nut"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "dish_id",
+                          "name",
+                          "quantity",
+                          "unit_price",
+                          "line_total",
+                          "veg_type",
+                          "allergens"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "delivery_address": {
+                      "type": "string"
+                    },
+                    "payment_method": {
+                      "type": "string",
+                      "const": "CASH_ON_DELIVERY"
+                    },
+                    "eta_minutes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "estimated_delivery_at": {
+                      "type": "string"
+                    },
+                    "placed_at": {
+                      "type": "string"
+                    },
+                    "can_cancel": {
+                      "type": "boolean"
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "PLACED",
+                              "ACCEPTED",
+                              "PREPARING",
+                              "OUT_FOR_DELIVERY",
+                              "DELIVERED",
+                              "CANCELLED"
+                            ]
+                          },
+                          "at": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "status",
+                          "at"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "order_id",
+                    "status",
+                    "restaurant",
+                    "items",
+                    "total",
+                    "delivery_address",
+                    "payment_method",
+                    "eta_minutes",
+                    "estimated_delivery_at",
+                    "placed_at",
+                    "can_cancel",
+                    "history"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/orders/{id}/cancel": {
+      "post": {
+        "tags": [
+          "checkout"
+        ],
+        "summary": "Cancel before preparation.",
+        "security": [
+          {
+            "userAssertion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "order_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "PLACED",
+                        "ACCEPTED",
+                        "PREPARING",
+                        "OUT_FOR_DELIVERY",
+                        "DELIVERED",
+                        "CANCELLED"
+                      ]
+                    },
+                    "restaurant": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^R\\d{3}$"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "dish_id": {
+                            "type": "string",
+                            "pattern": "^D\\d{4}$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "quantity": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50
+                          },
+                          "unit_price": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "line_total": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "veg_type": {
+                            "type": "string",
+                            "enum": [
+                              "veg",
+                              "egg",
+                              "nonveg"
+                            ]
+                          },
+                          "allergens": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "dairy",
+                                "egg",
+                                "gluten",
+                                "peanut",
+                                "shellfish",
+                                "soy",
+                                "tree_nut"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "dish_id",
+                          "name",
+                          "quantity",
+                          "unit_price",
+                          "line_total",
+                          "veg_type",
+                          "allergens"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "delivery_address": {
+                      "type": "string"
+                    },
+                    "payment_method": {
+                      "type": "string",
+                      "const": "CASH_ON_DELIVERY"
+                    },
+                    "eta_minutes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "estimated_delivery_at": {
+                      "type": "string"
+                    },
+                    "placed_at": {
+                      "type": "string"
+                    },
+                    "can_cancel": {
+                      "type": "boolean"
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "PLACED",
+                              "ACCEPTED",
+                              "PREPARING",
+                              "OUT_FOR_DELIVERY",
+                              "DELIVERED",
+                              "CANCELLED"
+                            ]
+                          },
+                          "at": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "status",
+                          "at"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "order_id",
+                    "status",
+                    "restaurant",
+                    "items",
+                    "total",
+                    "delivery_address",
+                    "payment_method",
+                    "eta_minutes",
+                    "estimated_delivery_at",
+                    "placed_at",
+                    "can_cancel",
+                    "history"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/orders/approvals": {
+      "get": {
+        "tags": [
+          "checkout"
+        ],
+        "summary": "Assistant orders waiting for the person.",
+        "security": [
+          {
+            "userAssertion": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/orders/approvals/{id}/approve": {
+      "post": {
+        "tags": [
+          "checkout"
+        ],
+        "summary": "The person's yes.",
+        "security": [
+          {
+            "userAssertion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "order_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "PLACED",
+                        "ACCEPTED",
+                        "PREPARING",
+                        "OUT_FOR_DELIVERY",
+                        "DELIVERED",
+                        "CANCELLED"
+                      ]
+                    },
+                    "restaurant": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^R\\d{3}$"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "dish_id": {
+                            "type": "string",
+                            "pattern": "^D\\d{4}$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "quantity": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50
+                          },
+                          "unit_price": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "line_total": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "veg_type": {
+                            "type": "string",
+                            "enum": [
+                              "veg",
+                              "egg",
+                              "nonveg"
+                            ]
+                          },
+                          "allergens": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "dairy",
+                                "egg",
+                                "gluten",
+                                "peanut",
+                                "shellfish",
+                                "soy",
+                                "tree_nut"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "dish_id",
+                          "name",
+                          "quantity",
+                          "unit_price",
+                          "line_total",
+                          "veg_type",
+                          "allergens"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "delivery_address": {
+                      "type": "string"
+                    },
+                    "payment_method": {
+                      "type": "string",
+                      "const": "CASH_ON_DELIVERY"
+                    },
+                    "eta_minutes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "estimated_delivery_at": {
+                      "type": "string"
+                    },
+                    "placed_at": {
+                      "type": "string"
+                    },
+                    "can_cancel": {
+                      "type": "boolean"
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "PLACED",
+                              "ACCEPTED",
+                              "PREPARING",
+                              "OUT_FOR_DELIVERY",
+                              "DELIVERED",
+                              "CANCELLED"
+                            ]
+                          },
+                          "at": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "status",
+                          "at"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "order_id",
+                    "status",
+                    "restaurant",
+                    "items",
+                    "total",
+                    "delivery_address",
+                    "payment_method",
+                    "eta_minutes",
+                    "estimated_delivery_at",
+                    "placed_at",
+                    "can_cancel",
+                    "history"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/orders/approvals/{id}/reject": {
+      "post": {
+        "tags": [
+          "checkout"
+        ],
+        "summary": "The person's no.",
+        "security": [
+          {
+            "userAssertion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/groups": {
+      "post": {
+        "tags": [
+          "checkout"
+        ],
+        "summary": "Start a group order.",
+        "security": [
+          {
+            "userAssertion": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/groups/{code}": {
+      "get": {
+        "tags": [
+          "checkout"
+        ],
+        "summary": "View a group order.",
+        "security": [
+          {
+            "userAssertion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/groups/{code}/items": {
+      "post": {
+        "tags": [
+          "checkout"
+        ],
+        "summary": "Set your quantity of a dish.",
+        "security": [
+          {
+            "userAssertion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/groups/{code}/preview": {
+      "post": {
+        "tags": [
+          "checkout"
+        ],
+        "summary": "Host reviews the group order.",
+        "security": [
+          {
+            "userAssertion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/groups/{code}/place": {
+      "post": {
+        "tags": [
+          "checkout"
+        ],
+        "summary": "Host places it.",
+        "security": [
+          {
+            "userAssertion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "order_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "PLACED",
+                        "ACCEPTED",
+                        "PREPARING",
+                        "OUT_FOR_DELIVERY",
+                        "DELIVERED",
+                        "CANCELLED"
+                      ]
+                    },
+                    "restaurant": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^R\\d{3}$"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "dish_id": {
+                            "type": "string",
+                            "pattern": "^D\\d{4}$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "quantity": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50
+                          },
+                          "unit_price": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "line_total": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "veg_type": {
+                            "type": "string",
+                            "enum": [
+                              "veg",
+                              "egg",
+                              "nonveg"
+                            ]
+                          },
+                          "allergens": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "dairy",
+                                "egg",
+                                "gluten",
+                                "peanut",
+                                "shellfish",
+                                "soy",
+                                "tree_nut"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "dish_id",
+                          "name",
+                          "quantity",
+                          "unit_price",
+                          "line_total",
+                          "veg_type",
+                          "allergens"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "delivery_address": {
+                      "type": "string"
+                    },
+                    "payment_method": {
+                      "type": "string",
+                      "const": "CASH_ON_DELIVERY"
+                    },
+                    "eta_minutes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "estimated_delivery_at": {
+                      "type": "string"
+                    },
+                    "placed_at": {
+                      "type": "string"
+                    },
+                    "can_cancel": {
+                      "type": "boolean"
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "PLACED",
+                              "ACCEPTED",
+                              "PREPARING",
+                              "OUT_FOR_DELIVERY",
+                              "DELIVERED",
+                              "CANCELLED"
+                            ]
+                          },
+                          "at": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "status",
+                          "at"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "order_id",
+                    "status",
+                    "restaurant",
+                    "items",
+                    "total",
+                    "delivery_address",
+                    "payment_method",
+                    "eta_minutes",
+                    "estimated_delivery_at",
+                    "placed_at",
+                    "can_cancel",
+                    "history"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "userToken": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "userAssertion": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-user-assertion"
+      },
+      "serviceToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-service-token"
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "Stable error code: VALIDATION_FAILED (400), UNKNOWN_ALLERGEN (400), UNKNOWN_CITY (400), UNAUTHENTICATED (401), FORBIDDEN (403), NOT_FOUND (404), EMAIL_TAKEN (409), CART_EMPTY (409), CART_CHANGED (409), DIFFERENT_RESTAURANT (409), DIET_CONFLICT (409), ALLERGEN_CONFLICT (409), RESTAURANT_CLOSED (409), OUT_OF_CITY (409), BUDGET_EXCEEDED (409), HIGH_VALUE_APPROVAL_REQUIRED (409), CONFIRMATION_INVALID (409), CONFIRMATION_EXPIRED (409), CONFIRMATION_USED (409), CONSENT_DECLINED (409), WEB_APPROVAL_REQUIRED (409), CANNOT_CANCEL (409), RATE_LIMITED (429), UPSTREAM_UNAVAILABLE (503), INTERNAL (500)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "code",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "VALIDATION_FAILED",
+                    "UNKNOWN_ALLERGEN",
+                    "UNKNOWN_CITY",
+                    "UNAUTHENTICATED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "EMAIL_TAKEN",
+                    "CART_EMPTY",
+                    "CART_CHANGED",
+                    "DIFFERENT_RESTAURANT",
+                    "DIET_CONFLICT",
+                    "ALLERGEN_CONFLICT",
+                    "RESTAURANT_CLOSED",
+                    "OUT_OF_CITY",
+                    "BUDGET_EXCEEDED",
+                    "HIGH_VALUE_APPROVAL_REQUIRED",
+                    "CONFIRMATION_INVALID",
+                    "CONFIRMATION_EXPIRED",
+                    "CONFIRMATION_USED",
+                    "CONSENT_DECLINED",
+                    "WEB_APPROVAL_REQUIRED",
+                    "CANNOT_CANCEL",
+                    "RATE_LIMITED",
+                    "UPSTREAM_UNAVAILABLE",
+                    "INTERNAL"
+                  ]
+                },
+                "message": {
+                  "type": "string"
+                },
+                "details": {
+                  "type": "object"
+                },
+                "request_id": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
