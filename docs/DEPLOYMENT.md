@@ -1,6 +1,9 @@
 # Deployment
 
-One Ubuntu 24.04 VM with 8 GB of memory (for example AWS Lightsail). Images are built on the VM.
+One Ubuntu 24.04 VM with 8 GB of memory (for example AWS EC2 or Lightsail). Images are built on the VM.
+
+The live site runs on an EC2 `m7i-flex.large` with a 40 GB disk, 4 GB of swap and an Elastic IP. New AWS
+accounts may be refused the 4 GB and 8 GB Lightsail plans; EC2 worked on the same account.
 
 1. Create the VM, give it a static IP, open ports 22, 80 and 443.
 2. Copy the project to it and run:

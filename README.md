@@ -133,7 +133,7 @@ state against the dataset:
 | MCP attack suite, no model | 36,032 assertions on 30 rules, 0 broken |
 
 Models: 72 turns on `google/gemini-3.5-flash-lite` (759,841 tokens in, 6,081 tokens out; cost not
-priced). These are our own tests; the hidden tests may differ.
+priced). Every case: [docs/EVAL_REPORT.md](docs/EVAL_REPORT.md). These are our own tests; the hidden tests may differ.
 
 ## Limits
 

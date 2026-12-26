@@ -40,4 +40,4 @@
 ## Not verified
 
 - Claude Desktop and Cursor were not installed on the build machine.
-- The one-command VM deployment has not been run on a cloud VM.
+- `deploy.sh` has been run on one cloud VM only (AWS EC2 `m7i-flex.large`, Ubuntu 24.04).
