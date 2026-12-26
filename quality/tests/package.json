@@ -1,0 +1,11 @@
+{
+  "name": "@twiggy/tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@playwright/test": "^1.66.1",
+    "@twiggy/contracts": "workspace:*"
+  }
+}
