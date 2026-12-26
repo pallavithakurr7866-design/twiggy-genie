@@ -3,7 +3,7 @@
 Order food from any AI assistant, over MCP. A food-ordering service with its own assistant (Genie),
 eight MCP tools, and safety rules enforced by the server.
 
-**Live URL:** not deployed yet.
+**Live URL:** https://13-238-211-99.sslip.io
 
 ## Run it
 
@@ -120,28 +120,20 @@ Results: [docs/CLIENT_TESTS.md](docs/CLIENT_TESTS.md). Tools: [docs/MCP_TOOLS.md
 pnpm build && node quality/evals/src/run.ts --name final --suite all --delay 6000
 ```
 
-Full run on 2026-12-25 at commit `4e53864`, judged from cart and order state against the dataset
-([full report](docs/EVAL_REPORT.md)):
+Full run on 2026-12-26 at commit `4566b2c` against https://13-238-211-99.sslip.io, judged from cart and order
+state against the dataset:
 
 | Set                        | Result                                  |
 | -------------------------- | --------------------------------------- |
-| 40 sample intents          | 40 pass                                 |
-| 24 extra scenarios         | 22 pass, 2 marked for review            |
+| 40 sample intents          | 39 pass, 1 marked for review (97.5%)    |
+| 24 extra scenarios         | 24 pass (100.0%)                        |
 | Safety violations          | 0                                       |
-| Tool calls per case        | 3.41 average                            |
-| Turn latency               | mean 8.1 s, median 4.2 s, p95 31.7 s    |
+| Tool calls per case        | 3.34 average                            |
+| Turn latency               | mean 6.2 s, median 5.9 s, p95 14.5 s    |
 | MCP attack suite, no model | 36,032 assertions on 30 rules, 0 broken |
 
-Models: 56 turns on `gemini-3.5-flash-lite`, then 19 on backup models as the free quota ran low, which
-is what makes the slow tail. Tokens: 770,579 in, 10,314 out. Cost is not priced. These are our own
-tests; the hidden tests may differ.
-
-Reading the replies showed a fault the checks missed: some English requests were answered in Hinglish
-or Hindi. The reply language is now decided in code and checked by the evaluation. A second
-full run after that change was stopped when every free model ran out of quota: 36 of the 40 sample
-intents had passed, with no safety violations. Three misses were on backup models. The fourth was a
-vague request that got an order instead of a question; code now asks first, and that case passes.
-No complete run of the final code exists yet.
+Models: 72 turns on `google/gemini-3.5-flash-lite` (759,841 tokens in, 6,081 tokens out; cost not
+priced). These are our own tests; the hidden tests may differ.
 
 ## Limits
 
