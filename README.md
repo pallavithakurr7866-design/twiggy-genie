@@ -127,29 +127,29 @@ Results: [docs/CLIENT_TESTS.md](docs/CLIENT_TESTS.md). Tools: [docs/MCP_TOOLS.md
 
 ## Feature status
 
-| Feature                                            | Status                                          |
-| -------------------------------------------------- | ----------------------------------------------- |
-| Sign-up, profile, addresses, tokens                | done                                            |
-| Search, cart, preview, order, cancel, tracking     | done; payment and delivery are simulated        |
-| MCP server with 8 tools                            | done; tested with Claude Code and MCP Inspector |
-| Genie agent, streaming, tool trace                 | done                                            |
-| Safety rules in code, evaluation                   | done                                            |
-| Website approval for outside assistants            | done                                            |
-| Group orders, Hinglish                             | done                                            |
-| Preference memory, voice, time and weather ideas   | built, only partly tested                       |
-| Claude Desktop and Cursor                          | not tested                                      |
+| Feature                                          | Status                                          |
+| ------------------------------------------------ | ----------------------------------------------- |
+| Sign-up, profile, addresses, tokens              | done                                            |
+| Search, cart, preview, order, cancel, tracking   | done; payment and delivery are simulated        |
+| MCP server with 8 tools                          | done; tested with Claude Code and MCP Inspector |
+| Genie agent, streaming, tool trace               | done                                            |
+| Safety rules in code, evaluation                 | done                                            |
+| Website approval for outside assistants          | done                                            |
+| Group orders, Hinglish                           | done                                            |
+| Preference memory, voice, time and weather ideas | built, only partly tested                       |
+| Claude Desktop and Cursor                        | not tested                                      |
 
 Evidence for each: [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
 
 ## AI usage log
 
-| Tool                              | Used for                                                                                                                       |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Claude                            | proposing design options and making some technical choices; both are marked in the [decision log](docs/DECISION_LOG.md)         |
-| Antigravity CLI with Gemini       | visual design of the website (UI-003 in the decision log)                                                                      |
-| Antigravity with Gemini           | commits, publishing, the EC2 deployment and the final evaluation run                                                           |
-| Claude Code                       | Vercel setup, the fix for simultaneous orders, live end-to-end tests, documentation updates                                    |
-| Gemini, Groq, OpenRouter models   | run inside the product as Genie's language model                                                                               |
+| Tool                            | Used for                                                                                                                |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Claude                          | proposing design options and making some technical choices; both are marked in the [decision log](docs/DECISION_LOG.md) |
+| Antigravity CLI with Gemini     | visual design of the website (UI-003 in the decision log)                                                               |
+| Antigravity with Gemini         | commits, publishing, the EC2 deployment and the final evaluation run                                                    |
+| Claude Code                     | Vercel setup, the fix for simultaneous orders, live end-to-end tests, documentation updates                             |
+| Gemini, Groq, OpenRouter models | run inside the product as Genie's language model                                                                        |
 
 ## Evaluation
 
