@@ -1,0 +1,501 @@
+@import "tailwindcss";
+
+@theme {
+  --color-haldi: #f2a71b;
+  --color-haldi-bright: #fbb936;
+  --color-haldi-pale: #fde8bc;
+  --color-haldi-ink: #7d4a00;
+  --color-mirch: #c13114;
+  --color-mirch-deep: #9b240c;
+  --color-mirch-tint: #fdf0ec;
+  --color-alabaster: #f6f5f2;
+  --color-stone: #eae6de;
+  --color-stone-deep: #dcd6ca;
+  --color-ink: #16110e;
+  --color-ink-muted: #4c433c;
+  --color-ink-soft: #d4cac0;
+}
+
+@theme inline {
+  --font-display: var(--font-bricolage), var(--font-devanagari), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-host), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
+  --font-devanagari: var(--font-devanagari), var(--font-bricolage), sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+@layer base {
+  html,
+  body {
+    min-height: 100%;
+    background-color: var(--color-alabaster);
+    color: var(--color-ink);
+    overflow-x: clip;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  option {
+    background-color: var(--color-alabaster);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  .on-dark :focus-visible,
+  [data-surface="dark"] :focus-visible {
+    outline-color: var(--color-haldi);
+  }
+
+  [data-surface="mirch"] :focus-visible {
+    outline-color: var(--color-alabaster);
+  }
+}
+
+/* Shared architectural controls defined via Tailwind v4 @utility */
+
+@utility btn-ink {
+  display: inline-flex;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 2px solid var(--color-ink);
+  background-color: var(--color-ink);
+  padding: 0.625rem 1.35rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-alabaster);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease,
+    opacity 160ms ease;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-mirch);
+    border-color: var(--color-mirch);
+    color: var(--color-alabaster);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    background-color: var(--color-stone-deep);
+    border-color: rgba(22, 17, 14, 0.28);
+    color: var(--color-ink-muted);
+    opacity: 1;
+  }
+}
+
+@utility btn-haldi {
+  display: inline-flex;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 2px solid var(--color-haldi);
+  background-color: var(--color-haldi);
+  padding: 0.625rem 1.35rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-ink);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease,
+    opacity 160ms ease;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-haldi-bright);
+    border-color: var(--color-haldi-bright);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+}
+
+@utility btn-outline-ink {
+  display: inline-flex;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 9999px;
+  border: 2px solid var(--color-ink);
+  background-color: var(--color-alabaster);
+  padding: 0.5rem 1.15rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-ink);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease,
+    opacity 160ms ease;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-ink);
+    color: var(--color-alabaster);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    background-color: var(--color-stone-deep);
+    border-color: rgba(22, 17, 14, 0.28);
+    color: var(--color-ink-muted);
+    opacity: 1;
+  }
+}
+
+@utility btn-outline-light {
+  display: inline-flex;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 9999px;
+  border: 2px solid rgba(246, 245, 242, 0.5);
+  background-color: transparent;
+  padding: 0.5rem 1.15rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-alabaster);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-alabaster);
+    background-color: rgba(246, 245, 242, 0.12);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+}
+
+@utility btn-ghost-ink {
+  display: inline-flex;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 9999px;
+  border: 1.5px solid transparent;
+  background-color: transparent;
+  padding: 0.5rem 0.95rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-ink);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background-color: rgba(22, 17, 14, 0.08);
+    border-color: rgba(22, 17, 14, 0.22);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    background-color: var(--color-stone-deep);
+    border-color: rgba(22, 17, 14, 0.28);
+    color: var(--color-ink-muted);
+    opacity: 1;
+  }
+}
+
+@utility btn-mirch-outline {
+  display: inline-flex;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 9999px;
+  border: 2px solid var(--color-mirch-deep);
+  background-color: var(--color-mirch-tint);
+  padding: 0.5rem 1.1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-mirch-deep);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-mirch);
+    border-color: var(--color-mirch);
+    color: var(--color-alabaster);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+}
+
+@utility field-architect {
+  display: block;
+  min-height: 2.875rem;
+  width: 100%;
+  border-radius: 0.875rem;
+  border: 2px solid rgba(22, 17, 14, 0.24);
+  background-color: var(--color-alabaster);
+  padding: 0.625rem 0.95rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--color-ink);
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+
+  &::placeholder {
+    color: #6b6058;
+  }
+
+  &:hover:not(:disabled) {
+    border-color: rgba(22, 17, 14, 0.55);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-ink);
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(242, 167, 27, 0.45);
+  }
+}
+
+/* Signature Dabba Signal motion keyframes */
+
+@keyframes steam-float {
+  0% {
+    transform: translateY(6px) scaleY(0.94);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.72;
+  }
+  75% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(-22px) scaleY(1.06);
+    opacity: 0;
+  }
+}
+
+@keyframes marquee-cities {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes simmer-bounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0) scale(0.85);
+    opacity: 0.35;
+  }
+  40% {
+    transform: translateY(-5px) scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes signal-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 0.58;
+  }
+}
+
+@keyframes wave-dance {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-steam-1 {
+  animation: steam-float 3.6s ease-in-out infinite;
+}
+
+.animate-steam-2 {
+  animation: steam-float 4.2s ease-in-out 1.1s infinite;
+}
+
+.animate-steam-3 {
+  animation: steam-float 3.9s ease-in-out 2.1s infinite;
+}
+
+.animate-marquee {
+  animation: marquee-cities 34s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.animate-simmer-1 {
+  animation: simmer-bounce 1.15s ease-in-out infinite;
+}
+
+.animate-simmer-2 {
+  animation: simmer-bounce 1.15s ease-in-out 160ms infinite;
+}
+
+.animate-simmer-3 {
+  animation: simmer-bounce 1.15s ease-in-out 320ms infinite;
+}
+
+.animate-signal {
+  animation: signal-pulse 2s ease-in-out infinite;
+}
+
+.animate-wave-bar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wave-dance 1.6s ease-in-out infinite;
+}
+
+/* Scrollbars. A clipped transparent border makes the thumb float inside its track. */
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  min-height: 3rem;
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background-color: rgba(22, 17, 14, 0.22);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-mirch);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--color-mirch-deep);
+}
+
+/* The page's own bar carries the brand. */
+body::-webkit-scrollbar {
+  width: 14px;
+}
+
+body::-webkit-scrollbar-track {
+  background: var(--color-alabaster);
+}
+
+body::-webkit-scrollbar-thumb {
+  border-width: 3px;
+  background-color: transparent;
+  background-image: linear-gradient(180deg, var(--color-mirch), var(--color-haldi));
+}
+
+body::-webkit-scrollbar-thumb:hover {
+  border-width: 2px;
+}
+
+[data-surface="dark"]::-webkit-scrollbar-thumb,
+[data-surface="dark"] ::-webkit-scrollbar-thumb {
+  background-color: rgba(246, 245, 242, 0.28);
+}
+
+[data-surface="dark"]::-webkit-scrollbar-thumb:hover,
+[data-surface="dark"] ::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-haldi);
+}
+
+/* Firefox has no ::-webkit-scrollbar. Chrome would drop the rules above if it saw these. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(22, 17, 14, 0.3) transparent;
+  }
+
+  html {
+    scrollbar-width: auto;
+    scrollbar-color: var(--color-mirch) var(--color-alabaster);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
